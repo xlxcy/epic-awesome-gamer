@@ -60,3 +60,11 @@ jobs:
         run: |
           echo "🚀 启动定时领取任务（已适配 AiHubMix 中转）..."
           xvfb-run --auto-servernum --server-num=1 --server-args='-screen 0, 1920x1080x24' uv run app/deploy.py
+
+      - name: Upload debug screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epic-debug-screenshots
+          path: app/volumes/screenshots/
+          if-no-files-found: ignore
