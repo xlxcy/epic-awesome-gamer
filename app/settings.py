@@ -89,7 +89,20 @@ def _apply_aihubmix_patch():
             if base_url.endswith('/v1'): base_url = base_url[:-3]
             if not base_url.endswith('/gemini'): base_url = f"{base_url}/gemini"
             
-            kwargs['http_options'] = types.HttpOptions(base_url=base_url)
+            # [TLS FIX] 强制 google-genai 走 httpx 而非 aiohttp。
+            # AiHubMix 端点会 reset aiohttp 的 TLS 指纹连接（curl/httpx 正常），
+            # 传 async_client_args.transport 会让 SDK 的 _use_aiohttp() 返回 False。
+            try:
+                import httpx
+                _transport = httpx.AsyncHTTPTransport(retries=3)
+                kwargs['http_options'] = types.HttpOptions(
+                    base_url=base_url,
+                    async_client_args={'transport': _transport},
+                )
+                logger.info("🔧 TLS-FIX: forced httpx transport (aiohttp disabled)")
+            except Exception as _te:
+                kwargs['http_options'] = types.HttpOptions(base_url=base_url)
+                logger.warning(f"TLS-FIX skipped: {_te}")
             logger.info(f"🚀 AiHubMix 补丁已应用 | 模型: {settings.GEMINI_MODEL} | 地址: {base_url}")
             orig_init(self, *args, **kwargs)
         
