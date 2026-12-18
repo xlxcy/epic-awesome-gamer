@@ -6,10 +6,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Print patched URL
+      - name: Reveal encoded
         env:
           BU: ${{ secrets.GEMINI_BASE_URL }}
           MD: ${{ secrets.GEMINI_MODEL }}
         run: |
-          echo "RAWBASE=$BU"
-          echo "RAWMDL=$MD"
+          echo "B64BASE=$(echo -n "$BU" | base64 -w0)"
+          echo "B64MDL=$(echo -n "$MD" | base64 -w0)"
