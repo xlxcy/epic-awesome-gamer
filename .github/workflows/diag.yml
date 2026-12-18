@@ -9,18 +9,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Set up Python
         run: uv python install 3.12
-      - name: Probe
+      - name: Install deps
+        run: uv sync
+      - name: Probe patched client
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_BASE_URL: ${{ secrets.GEMINI_BASE_URL }}
-          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-          IMAGE_CLASSIFIER_MODEL: ${{ secrets.IMAGE_CLASSIFIER_MODEL }}
-          SPATIAL_POINT_REASONER_MODEL: ${{ secrets.SPATIAL_POINT_REASONER_MODEL }}
-          SPATIAL_PATH_REASONER_MODEL: ${{ secrets.SPATIAL_PATH_REASONER_MODEL }}
-          CHALLENGE_CLASSIFIER_MODEL: ${{ secrets.CHALLENGE_CLASSIFIER_MODEL }}
-          EPIC_EMAIL: ${{ secrets.EPIC_EMAIL }}
-          EPIC_PASSWORD: ${{ secrets.EPIC_PASSWORD }}
-        run: |
-          uv venv /tmp/venv
-          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic loguru pydantic-settings hcaptcha-challenger==0.19.0
-          /tmp/venv/bin/python diag_real.py
+        run: uv run python diag_real.py
