@@ -11,7 +11,7 @@ jobs:
         run: uv python install 3.12
       - name: Install deps
         run: uv sync
-      - name: Probe patched client
+      - name: Probe URL
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_BASE_URL: ${{ secrets.GEMINI_BASE_URL }}
