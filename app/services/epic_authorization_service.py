@@ -91,11 +91,18 @@ class EpicAuthorization:
             await password_input.type(settings.EPIC_PASSWORD.get_secret_value())
 
             # 4. 点击登录按钮，触发人机挑战值守监听器
-            # Active hCaptcha checkbox
-            await self.page.click("#sign-in")
+            # [FIX] Epic 现在会在点击 sign-in 时立即弹出 hCaptcha 覆盖层，
+            # 遮挡按钮导致 Playwright 的 click 等待可见性而超时 30s，进而
+            # 根本走不到 wait_for_challenge()。改为：不等待点击后续动作 +
+            # 短超时 + 吞掉超时异常（点击其实已生效并触发了验证码）。
+            try:
+                await self.page.click("#sign-in", no_wait_after=True, timeout=8000)
+            except Exception as click_err:
+                logger.debug(f"sign-in click returned with error (expected when hCaptcha overlay blocks): {click_err}")
 
-            # Active hCaptcha challenge
-            await agent.wait_for_challenge()
+            # Active hCaptcha challenge（AgentV 在构造时已注册 response 监听，payload 已在队列）
+            signal = await agent.wait_for_challenge()
+            logger.debug(f"hCaptcha challenge signal: {signal}")
 
             # Wait for the page to redirect
             await asyncio.wait_for(self._is_login_success_signal.get(), timeout=60)
