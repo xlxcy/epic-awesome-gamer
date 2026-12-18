@@ -59,6 +59,8 @@ jobs:
           SPATIAL_PATH_REASONER_MODEL: ${{ secrets.SPATIAL_PATH_REASONER_MODEL }}
           # 在 Actions 中我们依靠 GitHub 的 cron 触发，所以关闭内部调度器
           ENABLE_APSCHEDULER: false
+          RESPONSE_TIMEOUT: '90'
+          EXECUTION_TIMEOUT: '180'
           PYTHONPATH: app
         run: |
           echo "🚀 启动定时领取任务（已适配 AiHubMix 中转）..."
