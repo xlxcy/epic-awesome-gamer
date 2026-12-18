@@ -35,7 +35,10 @@ jobs:
           sudo apt-get install -y xvfb libxml2-dev libxslt-dev
 
       - name: Install dependencies
-        run: uv sync
+        run: |
+          uv sync
+          # [FIX] 项目补丁针对 0.18.10；0.19.0 改了上传机制导致补丁失效(404)
+          uv pip install hcaptcha-challenger==0.18.10
 
       # 增加 GITHUB_TOKEN 以解决 Camoufox 下载时的 403 频率限制
       - name: Install Camoufox
