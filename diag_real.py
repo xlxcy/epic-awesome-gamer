@@ -1,11 +1,21 @@
 import asyncio, os, sys
 from google import genai
 from google.genai import types
-sys.path.insert(0, "app")
-import settings as st
-print("SETTINGS_BASE:", st.settings.GEMINI_BASE_URL)
+base = os.environ.get("GEMINI_BASE_URL","").rstrip("/")
+if base.endswith("/v1"): base = base[:-3]
+if not base.endswith("/gemini"): base = base + "/gemini"
+print("PATCHED_BASE:", base)
+# 复刻项目补丁：劫持 genai.Client.__init__
+orig_init = genai.Client.__init__
+def new_init(self, *args, **kwargs):
+    kwargs["api_key"] = os.environ["GEMINI_API_KEY"]
+    import httpx
+    kwargs["http_options"] = types.HttpOptions(base_url=base, async_client_args={"transport": httpx.AsyncHTTPTransport(retries=3)})
+    print("PATCH_APPLIED")
+    orig_init(self, *args, **kwargs)
+genai.Client.__init__ = new_init
 async def main():
-    c = genai.Client(api_key=st.settings.GEMINI_API_KEY.get_secret_value())
+    c = genai.Client(api_key="x")
     try:
         r = await c.aio.models.generate_content(model="gemini-3.5-flash", contents=[types.Content(role="user", parts=[types.Part.from_text(text="reply OK")])])
         print("DIRECT_SUCCESS:", r.text[:60])
