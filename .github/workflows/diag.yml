@@ -9,30 +9,18 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Set up Python
         run: uv python install 3.12
-      - name: Probe with real provider
+      - name: Probe
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_BASE_URL: ${{ secrets.GEMINI_BASE_URL }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
           IMAGE_CLASSIFIER_MODEL: ${{ secrets.IMAGE_CLASSIFIER_MODEL }}
+          SPATIAL_POINT_REASONER_MODEL: ${{ secrets.SPATIAL_POINT_REASONER_MODEL }}
+          SPATIAL_PATH_REASONER_MODEL: ${{ secrets.SPATIAL_PATH_REASONER_MODEL }}
+          CHALLENGE_CLASSIFIER_MODEL: ${{ secrets.CHALLENGE_CLASSIFIER_MODEL }}
+          EPIC_EMAIL: ${{ secrets.EPIC_EMAIL }}
+          EPIC_PASSWORD: ${{ secrets.EPIC_PASSWORD }}
         run: |
           uv venv /tmp/venv
-          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic
-          # 加载项目settings触发补丁
-          PYTHONPATH=app /tmp/venv/bin/python -c "
-import asyncio, base64
-from pathlib import Path
-from google import genai
-from google.genai import types
-import app.settings as st
-print('PATCHED_BASE via settings:', st.settings.GEMINI_BASE_URL)
-# 用补丁后的genai.Client直接调(和项目同款)
-async def main():
-    c = genai.Client(api_key=st.settings.GEMINI_API_KEY.get_secret_value())
-    try:
-        r = await c.aio.models.generate_content(model='gemini-3.5-flash', contents=[types.Content(role='user',parts=[types.Part.from_text(text='reply OK')])])
-        print('DIRECT_SUCCESS:', r.text[:60])
-    except Exception as e:
-        print('DIRECT_ERROR:', str(e)[:200])
-asyncio.run(main())
-"
+          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic loguru pydantic-settings
+          /tmp/venv/bin/python diag_real.py
