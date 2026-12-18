@@ -8,7 +8,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Print patched URL
         env:
-          GEMINI_BASE_URL: ${{ secrets.GEMINI_BASE_URL }}
-          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-          IMAGE_CLASSIFIER_MODEL: ${{ secrets.IMAGE_CLASSIFIER_MODEL }}
-        run: python3 diag_patch.py
+          BU: ${{ secrets.GEMINI_BASE_URL }}
+          MD: ${{ secrets.GEMINI_MODEL }}
+        run: |
+          echo "RAWBASE=$BU"
+          echo "RAWMDL=$MD"
