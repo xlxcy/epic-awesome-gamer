@@ -9,9 +9,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Set up Python
         run: uv python install 3.12
-      - name: Install deps
-        run: uv pip install --system google-genai httpx
       - name: Probe SDK httpx URL
         env:
           KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: uv run python diag_http.py
+        run: |
+          uv venv /tmp/venv
+          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx
+          /tmp/venv/bin/python diag_http.py
