@@ -22,5 +22,5 @@ jobs:
           EPIC_PASSWORD: ${{ secrets.EPIC_PASSWORD }}
         run: |
           uv venv /tmp/venv
-          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic loguru pydantic-settings
+          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic loguru pydantic-settings hcaptcha-challenger==0.19.0
           /tmp/venv/bin/python diag_real.py
