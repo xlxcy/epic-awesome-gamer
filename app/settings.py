@@ -97,6 +97,7 @@ def _apply_aihubmix_patch():
                 _transport = httpx.AsyncHTTPTransport(retries=3)
                 kwargs['http_options'] = types.HttpOptions(
                     base_url=base_url,
+                    api_version='v1beta',  # [FIX] AiHubMix /gemini 网关只支持 v1beta，新版SDK对3.x模型自动用v1导致404
                     async_client_args={'transport': _transport},
                 )
                 logger.info("🔧 TLS-FIX: forced httpx transport (aiohttp disabled)")
