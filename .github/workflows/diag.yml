@@ -1,0 +1,29 @@
+name: API Connectivity Diag
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test endpoints from GitHub IP
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== inferera domestic node ==="
+          curl -s --max-time 20 -o /tmp/a -w "inferera generateContent: HTTP %{http_code}\n" \
+            -H "x-goog-api-key: $KEY" -H "Content-Type: application/json" \
+            "https://api.inferera.com/gemini/v1beta/models/gemini-3.5-flash:generateContent" \
+            -d '{"contents":[{"role":"user","parts":[{"text":"reply OK"}]}]}'
+          head -c 200 /tmp/a; echo
+          echo "=== aihubmix intl node /gemini path ==="
+          curl -s --max-time 20 -o /tmp/b -w "aihubmix /gemini: HTTP %{http_code}\n" \
+            -H "x-goog-api-key: $KEY" -H "Content-Type: application/json" \
+            "https://aihubmix.com/gemini/v1beta/models/gemini-3.5-flash:generateContent" \
+            -d '{"contents":[{"role":"user","parts":[{"text":"reply OK"}]}]}'
+          head -c 200 /tmp/b; echo
+          echo "=== aihubmix intl node /v1beta (no gemini) ==="
+          curl -s --max-time 20 -o /tmp/c -w "aihubmix /v1beta: HTTP %{http_code}\n" \
+            -H "x-goog-api-key: $KEY" -H "Content-Type: application/json" \
+            "https://aihubmix.com/v1beta/models/gemini-3.5-flash:generateContent" \
+            -d '{"contents":[{"role":"user","parts":[{"text":"reply OK"}]}]}'
+          head -c 200 /tmp/c; echo
