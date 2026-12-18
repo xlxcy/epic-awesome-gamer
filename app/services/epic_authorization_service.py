@@ -121,10 +121,16 @@ class EpicAuthorization:
     async def invoke(self):
         self.page.on("response", self._on_response_anything)
 
-        for _ in range(3):
-            await self.page.goto(URL_CLAIM, wait_until="domcontentloaded")
-
-            if "true" == await self.page.locator("//egs-navigation").get_attribute("isloggedin"):
+        for attempt in range(3):
+            try:
+                await self.page.goto(URL_CLAIM, wait_until="domcontentloaded", timeout=20000)
+            except Exception as nav_err:
+                logger.warning(f"nav to claim page failed (attempt {attempt+1}): {nav_err}")
+            try:
+                logged = await self.page.locator("//egs-navigation").get_attribute("isloggedin", timeout=5000)
+            except Exception:
+                logged = None
+            if "true" == logged:
                 logger.success("Epic Games is already logged in")
                 return True
 
