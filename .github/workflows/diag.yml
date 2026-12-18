@@ -6,13 +6,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - name: Set up Python
-        run: uv python install 3.12
-      - name: Probe image inline
+      - name: Print patched URL
         env:
-          KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          uv venv /tmp/venv
-          uv pip install --python /tmp/venv/bin/python google-genai==1.26.0 httpx pydantic
-          /tmp/venv/bin/python diag_img.py
+          GEMINI_BASE_URL: ${{ secrets.GEMINI_BASE_URL }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          IMAGE_CLASSIFIER_MODEL: ${{ secrets.IMAGE_CLASSIFIER_MODEL }}
+        run: python3 diag_patch.py
